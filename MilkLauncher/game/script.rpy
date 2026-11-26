@@ -87,8 +87,10 @@ screen import_help():
         mousewheel True
         draggable True
         scrollbars None
-        xmargin 60
-        ymargin 40
+        xpos 60
+        ypos 40
+        xsize 1160
+        ysize 640
 
         vbox:
             spacing 14
@@ -98,14 +100,14 @@ screen import_help():
 
             text "To play, copy the game's {b}game{/b} folder from your own Steam copy into this app:" style "milk_text"
             text "1. On your Mac, in Steam: right-click the game > Manage > Browse local files. Right-click the .app > Show Package Contents > Contents/Resources/autorun." style "milk_text"
-            text "2. Connect this device to the Mac. In the Finder, select it > Files tab, then drag the {b}game{/b} folder onto Milk Launcher. (Or use the Files app: On My iPhone > Milk Launcher.)" style "milk_text"
+            text "2. Connect this device to the Mac. In the Finder, select it > Files tab, then drag the {b}game{/b} folder onto MilkLauncher. (Or use the Files app: On My iPhone > MilkLauncher.)" style "milk_text"
             text "3. Close this app completely and open it again." style "milk_text"
 
             null height 8
 
             text "Pour jouer, copiez le dossier {b}game{/b} de votre copie Steam dans cette app :" style "milk_text"
             text "1. Sur le Mac, dans Steam : clic droit sur le jeu > Gérer > Parcourir les fichiers locaux. Clic droit sur le .app > Afficher le contenu du paquet > Contents/Resources/autorun." style "milk_text"
-            text "2. Branchez l'appareil au Mac. Dans le Finder, sélectionnez-le > onglet Fichiers, puis glissez le dossier {b}game{/b} sur Milk Launcher. (Ou l'app Fichiers : Sur mon iPhone > Milk Launcher.)" style "milk_text"
+            text "2. Branchez l'appareil au Mac. Dans le Finder, sélectionnez-le > onglet Fichiers, puis glissez le dossier {b}game{/b} sur MilkLauncher. (Ou l'app Fichiers : Sur mon iPhone > MilkLauncher.)" style "milk_text"
             text "3. Fermez complètement cette app et rouvrez-la." style "milk_text"
 
             null height 8
