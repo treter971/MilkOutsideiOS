@@ -50,6 +50,15 @@ def path_to_gamedir(basedir, name):
         if milk_looks_like_game(imported):
             milk_using_imported_game = True
             print("MilkOutsideiOS: running the imported game in", imported)
+
+            # Ren'Py writes log.txt and traceback.txt next to the app's
+            # files, which are read-only on iOS, so they would be lost.
+            # Write them to Documents instead, where the Files app and the
+            # Finder can show them.
+            documents = milk_documents_dir()
+            os.environ["RENPY_LOG_BASE"] = documents
+            os.chdir(documents)
+
             return imported
 
         print("MilkOutsideiOS: no imported game, showing the import screen.")
