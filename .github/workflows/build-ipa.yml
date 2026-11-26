@@ -1,0 +1,114 @@
+# Builds an unsigned MilkLauncher.ipa. It contains Ren'Py and the import
+# screen, and no game files: the game is copied into the app after install.
+# Sideloadly or AltStore sign it with your own Apple ID when you install it.
+
+name: Build IPA
+
+on:
+  push:
+    paths:
+      - "MilkLauncher/**"
+      - "ios/**"
+      - "tools/**"
+      - ".github/workflows/build-ipa.yml"
+  pull_request:
+  workflow_dispatch:
+
+env:
+  RENPY_VERSION: "7.5.3"
+
+jobs:
+  xcode-project:
+    name: Create the Xcode project (Ren'Py 7.5.3)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the Ren'Py SDK and iOS support
+        run: |
+          base="https://www.renpy.org/dl/$RENPY_VERSION"
+          curl -fsSL -o sdk.tar.bz2 "$base/renpy-$RENPY_VERSION-sdk.tar.bz2"
+          tar xjf sdk.tar.bz2
+          mv "renpy-$RENPY_VERSION-sdk" sdk
+          curl -fsSL -o renios.zip "$base/renpy-$RENPY_VERSION-renios.zip"
+          mkdir renios-unzip
+          unzip -q renios.zip -d renios-unzip
+          proto="$(find renios-unzip -type d -name prototype -path '*renios/prototype' | head -n 1)"
+          mv "$(dirname "$proto")" sdk/renios
+          ls sdk sdk/renios
+
+      - name: Check the import screen with Ren'Py lint
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          sdk/renpy.sh "$PWD/MilkLauncher" lint lint.txt
+          cat lint.txt
+
+      - name: Create and fill the Xcode project
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          python="$(find sdk/lib -path '*linux-x86_64*' -name python -type f | head -n 1)"
+          echo "Using $python"
+          "$python" tools/create-xcode-project.py sdk "$PWD/xcode/milklauncher-ios"
+          sdk/renpy.sh sdk/launcher ios_populate "$PWD/MilkLauncher" "$PWD/xcode/milklauncher-ios"
+          ls xcode/milklauncher-ios xcode/milklauncher-ios/base
+
+      - name: Make sure no game files slipped in
+        run: |
+          if find xcode/milklauncher-ios/base/game -name '*.rpa' | grep .; then
+            echo "Unexpected .rpa archive in the build" >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xcode-project
+          path: xcode
+          retention-days: 3
+
+  ipa:
+    name: Build the unsigned IPA
+    needs: xcode-project
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: xcode-project
+          path: xcode
+
+      - name: Patch the project to load the game from Documents
+        run: sh tools/patch-xcode-project.sh xcode/milklauncher-ios
+
+      - name: Build
+        working-directory: xcode/milklauncher-ios
+        run: |
+          xcodebuild -list
+          xcodebuild \
+            -project MilkLauncher.xcodeproj \
+            -target MilkLauncher \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package the IPA
+        run: |
+          app="$(find xcode/milklauncher-ios/build -name '*.app' -type d -path '*Release-iphoneos*' | head -n 1)"
+          echo "App: $app"
+          mkdir -p ipa/Payload
+          cp -R "$app" ipa/Payload/
+          (cd ipa && zip -qr ../MilkLauncher.ipa Payload)
+          ls -lh MilkLauncher.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MilkLauncher-ipa
+          path: MilkLauncher.ipa
+          retention-days: 30

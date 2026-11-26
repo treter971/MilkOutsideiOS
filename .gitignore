@@ -78,3 +78,9 @@ persistent
 # Exception: screenshots for the guide (never images from the game!)
 !docs/**/*.png
 !docs/**/*.jpg
+
+# Exception: the import-screen project written for this repository
+# (it contains no game files, only our own help screen).
+!MilkLauncher/
+!MilkLauncher/game/
+!MilkLauncher/game/*.rpy
