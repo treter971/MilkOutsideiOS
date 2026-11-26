@@ -50,7 +50,7 @@ jobs:
           SDL_VIDEODRIVER: dummy
           SDL_AUDIODRIVER: dummy
         run: |
-          python="$(find sdk/lib -path '*linux-x86_64*' -name python -type f | head -n 1)"
+          python="$(find sdk/lib -path '*py2-linux-x86_64*' -name python -type f | head -n 1)"
           echo "Using $python"
           "$python" tools/create-xcode-project.py sdk "$PWD/xcode/milklauncher-ios"
           sdk/renpy.sh sdk/launcher ios_populate "$PWD/MilkLauncher" "$PWD/xcode/milklauncher-ios"
