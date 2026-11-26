@@ -109,6 +109,11 @@ jobs:
           echo "App: $app"
           mkdir -p ipa/Payload
           cp -R "$app" ipa/Payload/
+          # The Ren'Py project also copies the whole MetalANGLE.xcframework
+          # into the app. A .xcframework is not a valid bundle inside an
+          # installed app and makes iOS reject it ("integrity could not be
+          # verified"), so keep only the arm64 MetalANGLE.framework.
+          rm -rf ipa/Payload/*.app/Frameworks/*.xcframework
           (cd ipa && zip -qr ../MilkLauncher.ipa Payload)
           ls -lh MilkLauncher.ipa
 
@@ -121,6 +126,12 @@ jobs:
           otool -L "$app/MilkLauncher"
           codesign -dv "$app" 2>&1 || true
           find "$app" -name '*.framework' -maxdepth 2
+          ls -la "$app/Frameworks/MetalANGLE.framework"
+          lipo -info "$app/Frameworks/MetalANGLE.framework/MetalANGLE"
+          if find "$app" -name '*.xcframework' | grep .; then
+            echo "An .xcframework is still inside the app" >&2
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
