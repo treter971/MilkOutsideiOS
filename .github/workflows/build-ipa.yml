@@ -55,6 +55,11 @@ jobs:
           "$python" tools/create-xcode-project.py sdk "$PWD/xcode/milklauncher-ios"
           sdk/renpy.sh sdk/launcher ios_populate "$PWD/MilkLauncher" "$PWD/xcode/milklauncher-ios"
           ls xcode/milklauncher-ios xcode/milklauncher-ios/base
+          # Link the Python library that iOS support actually ships.
+          pylib="$(ls xcode/milklauncher-ios/prebuilt/release | grep -o 'python[0-9]\.[0-9]*' | head -n 1)"
+          echo "Python library: $pylib"
+          sed -i "s/-lpython[0-9]\.[0-9]*/-l$pylib/g" xcode/milklauncher-ios/MilkLauncher.xcodeproj/project.pbxproj
+          grep -o -- "-lpython[0-9.]*" xcode/milklauncher-ios/MilkLauncher.xcodeproj/project.pbxproj | sort -u
 
       - name: Make sure no game files slipped in
         run: |
