@@ -112,6 +112,16 @@ jobs:
           (cd ipa && zip -qr ../MilkLauncher.ipa Payload)
           ls -lh MilkLauncher.ipa
 
+      - name: Describe the IPA
+        run: |
+          app="$(ls -d ipa/Payload/*.app)"
+          ls -la "$app" "$app/Frameworks" || true
+          plutil -p "$app/Info.plist"
+          lipo -info "$app/MilkLauncher"
+          otool -L "$app/MilkLauncher"
+          codesign -dv "$app" 2>&1 || true
+          find "$app" -name '*.framework' -maxdepth 2
+
       - uses: actions/upload-artifact@v4
         with:
           name: MilkLauncher-ipa
