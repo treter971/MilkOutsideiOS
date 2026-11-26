@@ -59,6 +59,19 @@ def path_to_gamedir(basedir, name):
             os.environ["RENPY_LOG_BASE"] = documents
             os.chdir(documents)
 
+            # On iOS, Ren'Py sends its whole log to standard output, which
+            # only Xcode can see. Send standard output and error to
+            # Documents/log.txt instead.
+            try:
+                fd = os.open(os.path.join(documents, "log.txt"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+                os.dup2(fd, 1)
+                os.dup2(fd, 2)
+                os.close(fd)
+                print("MilkOutsideiOS: logging to", os.path.join(documents, "log.txt"))
+                sys.stdout.flush()
+            except Exception as e:
+                print("MilkOutsideiOS: could not open log.txt:", e)
+
             return imported
 
         print("MilkOutsideiOS: no imported game, showing the import screen.")
