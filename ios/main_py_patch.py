@@ -79,7 +79,46 @@ def path_to_gamedir(basedir, name):
     return milk_original_path_to_gamedir(basedir, name)
 
 
+def milk_disable_hw_video():
+    """
+    Games made with Ren'Py 7.3.5 or older get config.hw_video = True from
+    Ren'Py's compatibility code. On iOS, that plays movies with Apple's
+    AVPlayer, which cannot read WebM or Ogg videos, nor videos inside .rpa
+    archives: the screen stays black. Ren'Py's own decoder plays them, so
+    force config.hw_video = False whenever an audio channel is registered,
+    which covers the "movie" channel created late in init.
+    """
+
+    import renpy.audio.audio
+    import renpy.audio.music
+
+    original = renpy.audio.audio.register_channel
+
+    if getattr(original, "milk_patched", False):
+        return
+
+    def register_channel(*args, **kwargs):
+        if renpy.config.hw_video:
+            print("MilkOutsideiOS: turning off config.hw_video so movies play.")
+            renpy.config.hw_video = False
+
+        return original(*args, **kwargs)
+
+    register_channel.milk_patched = True
+
+    renpy.audio.audio.register_channel = register_channel
+    renpy.audio.music.register_channel = register_channel
+
+
 def path_to_saves(gamedir, save_directory=None):
+
+    # Called by Ren'Py after it is imported and before the game's init code
+    # runs, which is the right time to adjust the engine.
+    if milk_on_ios() and milk_using_imported_game:
+        try:
+            milk_disable_hw_video()
+        except Exception as e:
+            print("MilkOutsideiOS: could not patch movie playback:", e)
 
     # The import screen keeps its own data out of Documents, so that it never
     # mixes with the saves of the real game.
