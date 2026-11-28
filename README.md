@@ -56,6 +56,8 @@ Milk Launcher is a small app, made from this repository, that runs a game you co
 > [!NOTE]
 > There is no Steam login in the app. You copy the files from your own Steam installation. A Steam login would need a Steam client written for iOS, which does not exist today.
 
+The app icon is fan art by [this SteamGridDB artist](https://www.steamgriddb.com/profile/76561198273374853), used with credit. It is not taken from the game files.
+
 ### A. Get the IPA
 
 **Option 1: download it from GitHub Actions.** Open the [Build IPA workflow](../../actions/workflows/build-ipa.yml), click the latest successful run, and download the **MilkLauncher-ipa** artifact (you must be signed in to GitHub). Unzip it to get `MilkLauncher.ipa`. The IPA is **unsigned**: the next step signs it with your Apple ID.

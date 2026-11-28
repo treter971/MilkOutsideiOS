@@ -84,5 +84,5 @@ persistent
 !MilkLauncher/
 !MilkLauncher/game/
 !MilkLauncher/game/*.rpy
-# The app icon is the repository owner's own drawing, not game art.
+# The app icon: fan art by a SteamGridDB artist (credited in README), not game art.
 !MilkLauncher/ios-icon.png
