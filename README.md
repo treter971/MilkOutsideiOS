@@ -1,6 +1,6 @@
 # MilkOutsideiOS
 
-A guide to playing **Milk outside a bag of milk outside a bag of milk** (and soon **Milk inside a bag of milk inside a bag of milk**) on iPhone or iPad, using **your own Steam copy** of the game.
+A guide to playing **Milk outside a bag of milk outside a bag of milk** on iPhone or iPad, using **your own Steam copy** of the game.
 
 > [!IMPORTANT]
 > This repository contains **no game files** and never will. You must have bought the game on Steam. This guide explains how to build the iOS app yourself, on your own Mac, from your own files.
