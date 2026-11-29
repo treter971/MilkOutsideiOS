@@ -10,17 +10,19 @@ A guide to playing **Milk outside a bag of milk outside a bag of milk** (and soo
 ## Contents
 
 1. [Legal disclaimer](#legal-disclaimer)
-2. [Requirements](#requirements)
-3. [Step 1: Install Ren'Py 7.5.3](#step-1-install-renpy-753)
-4. [Step 2: Install iOS support](#step-2-install-ios-support)
-5. [Step 3: Copy the `game` folder](#step-3-copy-the-game-folder)
-6. [Step 4: Create the Xcode project](#step-4-create-the-xcode-project)
-7. [Step 5: Sign the app in Xcode](#step-5-sign-the-app-in-xcode)
-8. [Step 6: Prepare your iPhone](#step-6-prepare-your-iphone)
-9. [Step 7: Install and launch the game](#step-7-install-and-launch-the-game)
-10. [Troubleshooting](#troubleshooting)
-11. [Milk inside a bag of milk](#milk-inside-a-bag-of-milk)
-12. [Contributing](#contributing)
+2. [Two ways to install](#two-ways-to-install)
+3. [Milk Launcher: import the game into the app](#milk-launcher-import-the-game-into-the-app)
+4. [Requirements](#requirements)
+5. [Step 1: Install Ren'Py 7.5.3](#step-1-install-renpy-753)
+6. [Step 2: Install iOS support](#step-2-install-ios-support)
+7. [Step 3: Copy the `game` folder](#step-3-copy-the-game-folder)
+8. [Step 4: Create the Xcode project](#step-4-create-the-xcode-project)
+9. [Step 5: Sign the app in Xcode](#step-5-sign-the-app-in-xcode)
+10. [Step 6: Prepare your iPhone](#step-6-prepare-your-iphone)
+11. [Step 7: Install and launch the game](#step-7-install-and-launch-the-game)
+12. [Troubleshooting](#troubleshooting)
+13. [Milk inside a bag of milk](#milk-inside-a-bag-of-milk)
+14. [Contributing](#contributing)
 
 ---
 
@@ -33,6 +35,68 @@ A guide to playing **Milk outside a bag of milk outside a bag of milk** (and soo
 - If you enjoy the game, support its author by buying it.
 
 This guide is provided as is, without any warranty. Use it at your own risk.
+
+---
+
+## Two ways to install
+
+| | **Milk Launcher** (recommended) | **Manual build** |
+|---|---|---|
+| What you build | An app with Ren'Py and an import screen, **no game files** | An app with the game built in |
+| Where the game comes from | You copy the `game` folder into the app after installing it | Copied into the Xcode project before building |
+| Needs Xcode | No if you use the IPA built by GitHub Actions; yes to build it yourself | Yes |
+| Guide | [Milk Launcher](#milk-launcher-import-the-game-into-the-app) | [Steps 1 to 7](#requirements) |
+
+---
+
+## Milk Launcher: import the game into the app
+
+Milk Launcher is a small app, made from this repository, that runs a game you copy into it. It contains Ren'Py 7.5.3 and a help screen, and nothing from the game. When it starts, it looks for a `game` folder in its own Documents folder: if there is one, it runs that game; otherwise it shows how to import it.
+
+> [!NOTE]
+> There is no Steam login in the app. You copy the files from your own Steam installation. A Steam login would need a Steam client written for iOS, which does not exist today.
+
+The app icon is fan art by [this SteamGridDB artist](https://www.steamgriddb.com/profile/76561198273374853), used with credit. It is not taken from the game files.
+
+### A. Get the IPA
+
+**Option 1: download it from GitHub Actions.** Open the [Build IPA workflow](../../actions/workflows/build-ipa.yml), click the latest successful run, and download the **MilkLauncher-ipa** artifact (you must be signed in to GitHub). Unzip it to get `MilkLauncher.ipa`. The IPA is **unsigned**: the next step signs it with your Apple ID.
+
+**Option 2: build it yourself on your Mac** (Xcode 13 on Big Sur works):
+
+1. Do [Steps 1 and 2](#step-1-install-renpy-753) (Ren'Py 7.5.3 and iOS support).
+2. Copy the `MilkLauncher` folder of this repository into your Ren'Py **Projects Directory**, then click **Refresh** in the launcher.
+3. Select **MilkLauncher**, then **iOS > Create Xcode Project** (see [Step 4](#step-4-create-the-xcode-project)). Say you put it in `projects/milklauncher-ios`.
+4. In Terminal, from this repository's folder, run:
+   ```sh
+   sh tools/patch-xcode-project.sh ~/RenPy/projects/milklauncher-ios
+   ```
+   This makes the app load the game from its Documents folder, and makes that folder visible in Files and the Finder. **Run it again after every "Update Xcode Project".**
+5. Sign and install from Xcode as in [Steps 5 to 7](#step-5-sign-the-app-in-xcode), then skip to C below.
+
+### B. Install the IPA
+
+Use a sideloading tool such as [Sideloadly](https://sideloadly.io/) or [AltStore](https://altstore.io/): connect the iPhone, drop `MilkLauncher.ipa` into the tool, and sign in with your Apple ID. The 7-day limit of free accounts applies, as described in [Step 7](#step-7-install-and-launch-the-game). Enable Developer Mode if iOS asks for it ([Step 6](#step-6-prepare-your-iphone)).
+
+### C. Copy the game into the app
+
+1. Find the `game` folder of your Steam copy, as in [Step 3](#step-3-copy-the-game-folder) (Mac version: inside the `.app`, under `Contents/Resources/autorun/game`).
+2. Connect the iPhone to the Mac and open the **Finder**. Select the iPhone in the sidebar, open the **Files** tab, and drag the **`game` folder itself** onto **MilkLauncher**.
+   Without a Mac: put the folder in iCloud Drive, then in the **Files** app move it to **On My iPhone > MilkLauncher**.
+3. Close the app completely (swipe it away in the app switcher) and open it again. The game starts.
+
+The app's folder should look like this:
+
+```
+MilkLauncher/
+├── game/          ← the folder you copied (with the .rpa / .rpyc files)
+└── (saves, created by the game)
+```
+
+If the help screen still shows, it says what is wrong (for example, the files were copied without their `game` folder). Tap **Check again** after fixing it.
+
+> [!TIP]
+> The saves live next to the `game` folder, so you can back them up from the Finder. Deleting the app deletes the game files and the saves.
 
 ---
 
