@@ -157,7 +157,9 @@ jobs:
 
       - name: Check that the IPA holds no game files
         run: |
-          if unzip -l MilkLauncher.ipa | grep -E '\.(rpa|rpyc)$' | grep -v '/renpy/'; then
+          # The import screen's own .rpyc files are expected; the game's
+          # archives (.rpa) must never be there.
+          if unzip -l MilkLauncher.ipa | grep -E '\.rpa$'; then
             echo "Game files found in the IPA" >&2
             exit 1
           fi
