@@ -138,3 +138,40 @@ jobs:
           name: MilkLauncher-ipa
           path: MilkLauncher.ipa
           retention-days: 30
+
+  release:
+    name: Publish the IPA as a GitHub release
+    # Only for builds of main, never for pull requests or other branches.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: ipa
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v1.0
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MilkLauncher-ipa
+
+      - name: Check that the IPA holds no game files
+        run: |
+          if unzip -l MilkLauncher.ipa | grep -E '\.(rpa|rpyc)$' | grep -v '/renpy/'; then
+            echo "Game files found in the IPA" >&2
+            exit 1
+          fi
+
+      - name: Create or update the release
+        run: |
+          notes="Unsigned MilkLauncher.ipa, built from ${GITHUB_SHA::7}. It contains Ren'Py and the import screen, and no game files. Install it with Sideloadly or AltStore, then copy the game folder from your own Steam copy into the app (see the README)."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" MilkLauncher.ipa --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes "$notes" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" MilkLauncher.ipa \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Milk Launcher $TAG" \
+              --notes "$notes"
+          fi

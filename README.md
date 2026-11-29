@@ -60,7 +60,7 @@ The app icon is fan art by [this SteamGridDB artist](https://www.steamgriddb.com
 
 ### A. Get the IPA
 
-**Option 1: download it from GitHub Actions.** Open the [Build IPA workflow](../../actions/workflows/build-ipa.yml), click the latest successful run, and download the **MilkLauncher-ipa** artifact (you must be signed in to GitHub). Unzip it to get `MilkLauncher.ipa`. The IPA is **unsigned**: the next step signs it with your Apple ID.
+**Option 1: download it from the [latest release](../../releases/latest).** Download `MilkLauncher.ipa`. It is rebuilt automatically each time `main` changes. (Builds of other branches are on the [Build IPA workflow](../../actions/workflows/build-ipa.yml) page, as the **MilkLauncher-ipa** artifact.) The IPA is **unsigned**: the next step signs it with your Apple ID.
 
 **Option 2: build it yourself on your Mac** (Xcode 13 on Big Sur works):
 
