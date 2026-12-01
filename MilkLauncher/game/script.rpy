@@ -28,8 +28,8 @@ init python:
 
     def milk_diagnose():
         """
-        Returns (ready, english, french): whether a game is ready to run, and
-        a short explanation in both languages.
+        Returns (ready, message): whether a game is ready to run, and a short
+        explanation.
         """
 
         docs = milk_documents_dir()
@@ -37,34 +37,29 @@ init python:
 
         if milk_has_game_files(game):
             return (True,
-                "The game folder is in place. Close the app completely (swipe it away in the app switcher), then open it again.",
-                "Le dossier game est en place. Fermez complètement l'app (balayez-la vers le haut dans le sélecteur d'apps), puis rouvrez-la.")
+                "The game folder is in place. Close the app completely (swipe it away in the app switcher), then open it again.")
 
         if os.path.isdir(game):
             return (False,
-                "A \"game\" folder exists, but it holds no game files (.rpa or .rpyc). The copy may be empty or still in progress.",
-                "Un dossier \"game\" existe, mais il ne contient aucun fichier du jeu (.rpa ou .rpyc). La copie est peut-être vide ou pas terminée.")
+                "A \"game\" folder exists, but it holds no game files (.rpa or .rpyc). The copy may be empty or still in progress.")
 
         for nested in ("autorun/game", "Resources/autorun/game", "Contents/Resources/autorun/game"):
             if milk_has_game_files(os.path.join(docs, nested)):
                 return (False,
-                    "The game folder is inside \"%s\". Move the \"game\" folder itself directly into the app's folder." % nested.rsplit("/", 1)[0],
-                    "Le dossier game est dans \"%s\". Déplacez le dossier \"game\" lui-même directement dans le dossier de l'app." % nested.rsplit("/", 1)[0])
+                    "The game folder is inside \"%s\". Move the \"game\" folder itself directly into the app's folder." % nested.rsplit("/", 1)[0])
 
         if milk_has_game_files(docs, recursive=False):
             return (False,
-                "Game files were copied loose. Put them inside a folder named \"game\" (the whole folder, not just its contents).",
-                "Les fichiers du jeu ont été copiés en vrac. Mettez-les dans un dossier nommé \"game\" (le dossier entier, pas seulement son contenu).")
+                "Game files were copied loose. Put them inside a folder named \"game\" (the whole folder, not just its contents).")
 
         return (False,
-            "No game found yet.",
-            "Aucun jeu trouvé pour l'instant.")
+            "No game found yet.")
 
     def milk_refresh():
         store.milk_status = milk_diagnose()
         renpy.restart_interaction()
 
-default milk_status = (False, "", "")
+default milk_status = (False, "")
 
 style milk_text is default:
     color "#f2f2f2"
@@ -105,22 +100,14 @@ screen import_help():
 
             null height 8
 
-            text "Pour jouer, copiez le dossier {b}game{/b} de votre copie Steam dans cette app :" style "milk_text"
-            text "1. Sur le Mac, dans Steam : clic droit sur le jeu > Gérer > Parcourir les fichiers locaux. Clic droit sur le .app > Afficher le contenu du paquet > Contents/Resources/autorun." style "milk_text"
-            text "2. Branchez l'appareil au Mac. Dans le Finder, sélectionnez-le > onglet Fichiers, puis glissez le dossier {b}game{/b} sur MilkLauncher. (Ou l'app Fichiers : Sur mon iPhone > MilkLauncher.)" style "milk_text"
-            text "3. Fermez complètement cette app et rouvrez-la." style "milk_text"
+            $ ready, message = milk_status
 
-            null height 8
-
-            $ ready, english, french = milk_status
-
-            text ("{color=#8fe28f}" if ready else "{color=#ffcf70}") + english + "{/color}" style "milk_text"
-            text ("{color=#8fe28f}" if ready else "{color=#ffcf70}") + french + "{/color}" style "milk_text"
+            text ("{color=#8fe28f}" if ready else "{color=#ffcf70}") + message + "{/color}" style "milk_text"
 
             hbox:
                 spacing 50
-                textbutton "Check again / Vérifier" action Function(milk_refresh) text_style "milk_button_text"
-                textbutton "Quit / Quitter" action Quit(confirm=False) text_style "milk_button_text"
+                textbutton "Check again" action Function(milk_refresh) text_style "milk_button_text"
+                textbutton "Quit" action Quit(confirm=False) text_style "milk_button_text"
 
 label main_menu:
     return
