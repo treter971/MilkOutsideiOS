@@ -255,6 +255,8 @@ If some text still does not fit, use **Text size −/+** in the pause menu (Ren'
 
 During the game, a pause button sits in the top right corner. It opens a menu with **Resume**, **Save**, **Load**, **Preferences** and **Main menu**, plus the text size and layout settings above.
 
+The game's own save, load and preferences screens show an empty page on iOS, so the pause menu has its own, in English: 6 save slots per page over 5 pages (with a confirmation before overwriting or loading), and preferences for text speed, auto-forward, music and sound volume, and skipping. Saves made there are ordinary Ren'Py saves, stored next to the `game` folder.
+
 The menu is our own Ren'Py script, [`ios/overlay/milkios_menu.rpy`](ios/overlay/milkios_menu.rpy). Milk Launcher ships it and copies it into `game/milkios/` each time it starts. It adds a screen on top of the game and changes none of the game's files.
 
 **Replacing the placeholder icons.** The icons are placeholders, in [`ios/overlay/icons/`](ios/overlay/icons):
