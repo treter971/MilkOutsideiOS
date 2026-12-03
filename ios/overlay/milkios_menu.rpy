@@ -68,6 +68,32 @@ init 999 python:
 
         renpy.restart_interaction()
 
+    class MilkiosSetLayout(Action):
+        """
+        Saves the text layout. A class of our own instead of Ren'Py's
+        Function action: the game defines its own `type` in the store, and
+        Function's equality test calls `type`, which then recurses forever.
+        Nothing in this file may call `type`.
+        """
+
+        def __init__(self, value):
+            self.value = value
+
+        def __call__(self):
+            milkios_set_layout(self.value)
+
+        def get_selected(self):
+            return (store.milkios_pending_layout or milkios_layout()) == self.value
+
+        def __eq__(self, other):
+            return (self.__class__ is other.__class__) and (self.value == other.value)
+
+        def __ne__(self, other):
+            return not self.__eq__(other)
+
+        def __hash__(self):
+            return hash(("milkios_layout", self.value))
+
     def milkios_font_size():
         return getattr(_preferences, "font_size", 1.0)
 
@@ -152,12 +178,11 @@ screen milkios_pause_menu():
 
         # Layout: "Original" is the one the game was made for (as on the Mac);
         # "Phone" is Ren'Py's phone layout, with bigger text.
-        $ layout = milkios_pending_layout or milkios_layout()
         hbox:
             spacing milkios_px(0.03)
             text "Layout:" size small color "#f2f2f2" font "DejaVuSans.ttf" yalign 0.5
-            textbutton "Original" action Function(milkios_set_layout, "original") selected (layout == "original") text_size small text_font "DejaVuSans.ttf" text_color "#9ecbff" text_selected_color "#ffffff" text_selected_underline True
-            textbutton "Phone" action Function(milkios_set_layout, "phone") selected (layout == "phone") text_size small text_font "DejaVuSans.ttf" text_color "#9ecbff" text_selected_color "#ffffff" text_selected_underline True
+            textbutton "Original" action MilkiosSetLayout("original") text_size small text_font "DejaVuSans.ttf" text_color "#9ecbff" text_selected_color "#ffffff" text_selected_underline True
+            textbutton "Phone" action MilkiosSetLayout("phone") text_size small text_font "DejaVuSans.ttf" text_color "#9ecbff" text_selected_color "#ffffff" text_selected_underline True
 
         if milkios_pending_layout and milkios_pending_layout != milkios_layout():
             text "Close the app completely and open it again to apply the layout." size small color "#ffcf70" font "DejaVuSans.ttf"

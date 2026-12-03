@@ -55,6 +55,13 @@ jobs:
           cp -R sdk/the_question overlay-test
           rm -rf overlay-test/game/milkios
           cp -R ios/overlay overlay-test/game/milkios
+          # The game defines its own `type` in the store, so Ren'Py actions
+          # written in the store that call `type` (like Function) recurse
+          # forever there. Keep them out of the overlay.
+          if grep -nE '\bFunction\(|\btype\(' ios/overlay/*.rpy; then
+            echo "The overlay must not use Function() or type(): the game shadows type" >&2
+            exit 1
+          fi
           sdk/renpy.sh "$PWD/overlay-test" lint overlay-lint.txt
           cat overlay-lint.txt
           if grep -i "milkios" overlay-lint.txt | grep -iE "error|not defined|exception"; then
@@ -172,7 +179,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v1.2
+      TAG: v1.3
     steps:
       - uses: actions/download-artifact@v4
         with:

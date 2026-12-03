@@ -5,7 +5,7 @@
 ## project is only shown while no game has been imported.
 
 define config.name = "Milk Launcher"
-define config.version = "1.2"
+define config.version = "1.3"
 
 define build.name = "MilkLauncher"
 define build.directory_name = "MilkLauncher"
