@@ -64,7 +64,7 @@ jobs:
           fi
           sdk/renpy.sh "$PWD/overlay-test" lint overlay-lint.txt
           cat overlay-lint.txt
-          if grep -i "milkios" overlay-lint.txt | grep -iE "error|not defined|exception"; then
+          if grep -n "milkios" overlay-lint.txt; then
             echo "Lint found a problem in the overlay" >&2
             exit 1
           fi
@@ -179,7 +179,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v1.3
+      TAG: v1.4
     steps:
       - uses: actions/download-artifact@v4
         with:
