@@ -64,7 +64,15 @@ with open(main_fn, "w") as f:
 print("Patched", main_fn)
 PY
 
-# 2. Show the app's Documents folder in the Files app and in the Finder.
+# 2. Ship the overlay (pause button and menu). At launch, the app copies it
+#    into the imported game folder, as Documents/game/milkios.
+overlay_src="$here/../ios/overlay"
+overlay_dst="$project/base/milk_ios_overlay"
+rm -rf "$overlay_dst"
+cp -R "$overlay_src" "$overlay_dst"
+echo "Copied the overlay to $overlay_dst"
+
+# 3. Show the app's Documents folder in the Files app and in the Finder.
 set_bool() {
     /usr/libexec/PlistBuddy -c "Set :$1 true" "$plist" 2>/dev/null \
         || /usr/libexec/PlistBuddy -c "Add :$1 bool true" "$plist"

@@ -45,6 +45,23 @@ jobs:
           sdk/renpy.sh "$PWD/MilkLauncher" lint lint.txt
           cat lint.txt
 
+      - name: Check the pause menu overlay with Ren'Py lint
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          # A stand-in game from the SDK's own sample, with the overlay copied
+          # in the way the app does it (game/milkios).
+          cp -R sdk/the_question overlay-test
+          rm -rf overlay-test/game/milkios
+          cp -R ios/overlay overlay-test/game/milkios
+          sdk/renpy.sh "$PWD/overlay-test" lint overlay-lint.txt
+          cat overlay-lint.txt
+          if grep -i "milkios" overlay-lint.txt | grep -iE "error|not defined|exception"; then
+            echo "Lint found a problem in the overlay" >&2
+            exit 1
+          fi
+
       - name: Create and fill the Xcode project
         env:
           SDL_VIDEODRIVER: dummy
@@ -126,6 +143,12 @@ jobs:
           otool -L "$app/MilkLauncher"
           codesign -dv "$app" 2>&1 || true
           find "$app" -name '*.framework' -maxdepth 2
+          # The pause menu overlay must ship next to main.py.
+          find "$app" -path '*milk_ios_overlay*' | head -n 20
+          if ! find "$app" -path '*milk_ios_overlay/milkios_menu.rpy' | grep -q .; then
+            echo "The pause menu overlay is missing from the app" >&2
+            exit 1
+          fi
           ls -la "$app/Frameworks/MetalANGLE.framework"
           lipo -info "$app/Frameworks/MetalANGLE.framework/MetalANGLE"
           if find "$app" -name '*.xcframework' | grep .; then
@@ -149,7 +172,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v1.1
+      TAG: v1.2
     steps:
       - uses: actions/download-artifact@v4
         with:
