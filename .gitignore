@@ -86,3 +86,7 @@ persistent
 !MilkLauncher/game/*.rpy
 # The app icon: fan art by a SteamGridDB artist (credited in README), not game art.
 !MilkLauncher/ios-icon.png
+# The iOS overlay (pause button and menu): our own script and placeholder
+# icons, copied into the player's game folder by the app.
+!ios/overlay/*.rpy
+!ios/overlay/icons/*.png

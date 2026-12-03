@@ -20,9 +20,10 @@ A guide to playing **Milk outside a bag of milk outside a bag of milk** on iPhon
 9. [Step 5: Sign the app in Xcode](#step-5-sign-the-app-in-xcode)
 10. [Step 6: Prepare your iPhone](#step-6-prepare-your-iphone)
 11. [Step 7: Install and launch the game](#step-7-install-and-launch-the-game)
-12. [Troubleshooting](#troubleshooting)
-13. [Milk inside a bag of milk](#milk-inside-a-bag-of-milk)
-14. [Contributing](#contributing)
+12. [Pause menu and text layout](#pause-menu-and-text-layout)
+13. [Troubleshooting](#troubleshooting)
+14. [Milk inside a bag of milk](#milk-inside-a-bag-of-milk)
+15. [Contributing](#contributing)
 
 ---
 
@@ -90,6 +91,8 @@ The app's folder should look like this:
 ```
 MilkLauncher/
 ├── game/          ← the folder you copied (with the .rpa / .rpyc files)
+│   └── milkios/   ← added by the app: the pause menu (see below)
+├── milkios-layout.txt   (created if you change the layout)
 └── (saves, created by the game)
 ```
 
@@ -238,6 +241,46 @@ The game is now installed on your iPhone.
 
 ---
 
+## Pause menu and text layout
+
+### Text that overflows the text box
+
+On an iPhone, Ren'Py reports a "phone" screen. Games built from Ren'Py's template then switch to a phone layout with bigger text, which does not fit in the game's own text box. Milk Launcher (from v1.2) tells Ren'Py it runs on a large screen instead, so the game looks the way it does on a Mac. Nothing in the game is changed.
+
+If you prefer Ren'Py's phone layout, choose **Layout: Phone** in the pause menu, then close the app completely and open it again. Choose **Original** to go back. The choice is saved in `milkios-layout.txt` in the app's folder.
+
+If some text still does not fit, use **Text size −/+** in the pause menu (Ren'Py's own text scaling, from 50% to 150%). It applies immediately.
+
+### Pause menu
+
+During the game, a pause button sits in the top right corner. It opens a menu with **Resume**, **Save**, **Load**, **Preferences** and **Main menu**, plus the text size and layout settings above.
+
+The menu is our own Ren'Py script, [`ios/overlay/milkios_menu.rpy`](ios/overlay/milkios_menu.rpy). Milk Launcher ships it and copies it into `game/milkios/` each time it starts. It adds a screen on top of the game and changes none of the game's files.
+
+**Replacing the placeholder icons.** The icons are placeholders, in [`ios/overlay/icons/`](ios/overlay/icons):
+
+| File | Used for |
+|---|---|
+| `pause.png` | The button shown during the game |
+| `resume.png` | Resume |
+| `save.png` | Save |
+| `load.png` | Load |
+| `preferences.png` | Preferences |
+| `main_menu.png` | Main menu |
+
+Use square PNG files with the same names (any size; transparency works). Two ways to change them:
+
+- **Without rebuilding:** replace the files in **MilkLauncher > game > milkios > icons** with the Finder or the Files app, then restart the app. The app never overwrites icons that are already there.
+- **For every new install:** replace the files in `ios/overlay/icons/` in your copy of this repository before building the IPA.
+
+To move the button or change its size, edit `milkios_button_align` and `milkios_button_size` at the top of `milkios_menu.rpy`.
+
+### Manual build
+
+For an app built with Steps 1 to 7, copy the `ios/overlay` folder into your project's `game` folder and rename it `milkios` (so you get `MilkOutside/game/milkios/milkios_menu.rpy`), then run **Update Xcode Project**. To also get the original text layout, run `sh tools/patch-xcode-project.sh` on your Xcode project folder, as in [Option 2](#a-get-the-ipa) above.
+
+---
+
 ## Troubleshooting
 
 | Problem | Solution |
@@ -253,6 +296,8 @@ The game is now installed on your iPhone.
 | Xcode is stuck on *"Extracting shared cache symbols"* | This is normal on the first connection and can take 20 minutes or more. Keep the iPhone plugged in and unlocked. |
 | Xcode says the iPhone's iOS version is not supported | Your version of Xcode is too old for the device's iOS version. You need a newer Xcode (and sometimes a newer macOS). Ren'Py 7.5.3 is still the right choice for generating the project. |
 | The app stops opening after a few days | With a free account, the app expires after 7 days. Connect the iPhone to the Mac and click ▶ in Xcode again. |
+| The dialogue spills out of the text box | Update to Milk Launcher v1.2 or later, and check that **Layout** is set to **Original** in the pause menu. If it still does not fit, lower **Text size**. |
+| No pause button in the game | Restart the app once after updating. Check that `game/milkios/milkios_menu.rpy` exists in the app's folder; `log.txt` says whether the app installed it. |
 | The app crashes or shows a black screen on launch | Make sure you copied **the `game` folder itself** (with the `.rpa`/`.rpyc` files inside), not just its contents or its parent folder. Then run **Update Xcode Project** and rebuild. Also test the project on the Mac (*Launch Project*). |
 
 For any other problem, open an issue on this repository with your macOS, Xcode, and iOS versions and the exact error message. **Never attach game files.**
@@ -271,4 +316,4 @@ Fixes and improvements to the guide are welcome (pull requests or issues).
 
 One absolute rule: **no game files** in this repository (scripts, archives, images, audio, generated Xcode projects). The `.gitignore` blocks most of these files, but always check what you are adding with `git status` before every commit.
 
-No touch-control adaptation is provided for now: Ren'Py already handles touch input (tapping the screen advances the text). If adjustments are proposed in the future, they must take the form of settings that each person applies to their own copy, without ever copying any of the game's code.
+Ren'Py already handles touch input (tapping the screen advances the text). The only additions are the pause menu and layout settings above, which are our own code applied to each person's copy, never a copy of the game's code.

@@ -36,6 +36,109 @@ def milk_looks_like_game(path):
     return False
 
 
+# Name of the folder, inside the imported game folder, that receives this
+# repository's overlay (ios/overlay): the pause button and menu.
+MILK_OVERLAY_DIR = "milkios"
+
+# File in Documents that remembers the text layout chosen in the pause menu.
+MILK_LAYOUT_FILE = "milkios-layout.txt"
+
+
+def milk_read_layout():
+    """
+    Returns "original" (the PC layout the game was made for, the default) or
+    "phone" (Ren'Py's phone layout, which enlarges the text).
+    """
+
+    try:
+        with open(os.path.join(milk_documents_dir(), MILK_LAYOUT_FILE)) as f:
+            value = f.read().strip().lower()
+    except Exception:
+        value = ""
+
+    if value == "phone":
+        return "phone"
+
+    return "original"
+
+
+def milk_choose_variants():
+    """
+    On an iPhone, Ren'Py picks the "small" and "phone" screen variants. Games
+    built from Ren'Py's template then switch to bigger text and a different
+    text box, which is why the dialogue spills out of the game's own text
+    box. Unless the player picked the phone layout, report the variants of a
+    large screen instead, as on the Mac, and keep "touch" for touch input.
+    """
+
+    if "RENPY_VARIANT" in os.environ:
+        return
+
+    layout = milk_read_layout()
+    os.environ["MILK_IOS_LAYOUT"] = layout
+
+    if layout == "original":
+        os.environ["RENPY_VARIANT"] = "touch mobile ios large"
+        print("MilkOutsideiOS: using the original (large screen) layout.")
+    else:
+        print("MilkOutsideiOS: using Ren'Py's phone layout.")
+
+
+def milk_install_overlay(basedir, gamedir):
+    """
+    Copies ios/overlay (shipped in the app, next to main.py) into
+    <gamedir>/milkios. Scripts are replaced when they change, so an app update
+    brings the new version. Other files (the icons) are only copied when
+    missing, so icons the player replaced in the Files app are kept.
+    """
+
+    import shutil
+
+    candidates = [os.path.join(basedir, "milk_ios_overlay")]
+
+    try:
+        candidates.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "milk_ios_overlay"))
+    except NameError:
+        pass
+
+    src = None
+
+    for c in candidates:
+        if os.path.isdir(c):
+            src = c
+            break
+
+    if src is None:
+        print("MilkOutsideiOS: no overlay in the app, skipping the pause menu.")
+        return
+
+    dst_root = os.path.join(gamedir, MILK_OVERLAY_DIR)
+
+    for root, _dirs, files in os.walk(src):
+        rel = os.path.relpath(root, src)
+        dst_dir = os.path.normpath(os.path.join(dst_root, rel))
+
+        if not os.path.isdir(dst_dir):
+            os.makedirs(dst_dir)
+
+        for fn in files:
+            s = os.path.join(root, fn)
+            d = os.path.join(dst_dir, fn)
+
+            if fn.lower().endswith(".rpy") and os.path.exists(d):
+                with open(s, "rb") as a:
+                    new = a.read()
+                with open(d, "rb") as b:
+                    old = b.read()
+                if new == old:
+                    continue
+            elif os.path.exists(d):
+                continue
+
+            shutil.copyfile(s, d)
+            print("MilkOutsideiOS: installed", d)
+
+
 milk_using_imported_game = False
 milk_original_path_to_gamedir = path_to_gamedir
 milk_original_path_to_saves = path_to_saves
@@ -45,6 +148,11 @@ def path_to_gamedir(basedir, name):
     global milk_using_imported_game
 
     if milk_on_ios():
+        try:
+            milk_choose_variants()
+        except Exception as e:
+            print("MilkOutsideiOS: could not choose the layout:", e)
+
         imported = os.path.join(milk_documents_dir(), "game")
 
         if milk_looks_like_game(imported):
@@ -71,6 +179,11 @@ def path_to_gamedir(basedir, name):
                 sys.stdout.flush()
             except Exception as e:
                 print("MilkOutsideiOS: could not open log.txt:", e)
+
+            try:
+                milk_install_overlay(basedir, imported)
+            except Exception as e:
+                print("MilkOutsideiOS: could not install the pause menu:", e)
 
             return imported
 
