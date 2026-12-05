@@ -40,6 +40,17 @@ def milk_looks_like_game(path):
 # repository's overlay (ios/overlay): the pause button and menu.
 MILK_OVERLAY_DIR = "milkios"
 
+# The placeholder icons shipped by v1.2 to v1.4. When the game folder still
+# holds one of these, the app replaces it with the current icon.
+MILK_OLD_PLACEHOLDER_SHA1 = (
+    "1e2aecb2c2129469fbd35e00f303cc5d43c9f7a0",  # load.png
+    "1fa75666acbba20ad0c9638a0135a19d564c1250",  # main_menu.png
+    "cbd9963df7496c55000e272c793906f365db1bed",  # pause.png
+    "70eae265852c48bf42df41abafc87c364e4fa195",  # preferences.png
+    "aa874fc8bdf1a06f488dc8e7ca025e0756498eb4",  # resume.png
+    "7cfb505b5d640c474801b88cbd2c364569c963f7",  # save.png
+)
+
 # File in Documents that remembers the text layout chosen in the pause menu.
 MILK_LAYOUT_FILE = "milkios-layout.txt"
 
@@ -88,11 +99,18 @@ def milk_install_overlay(basedir, gamedir):
     """
     Copies ios/overlay (shipped in the app, next to main.py) into
     <gamedir>/milkios. Scripts are replaced when they change, so an app update
-    brings the new version. Other files (the icons) are only copied when
-    missing, so icons the player replaced in the Files app are kept.
+    brings the new version. Other files (the icons) are copied when missing,
+    or when the file there is one an earlier version of the app installed and
+    the player never changed, so new icons arrive with an update while icons
+    the player replaced in the Files app are kept.
     """
 
+    import hashlib
     import shutil
+
+    def sha1(path):
+        with open(path, "rb") as f:
+            return hashlib.sha1(f.read()).hexdigest()
 
     candidates = [os.path.join(basedir, "milk_ios_overlay")]
 
@@ -114,6 +132,19 @@ def milk_install_overlay(basedir, gamedir):
 
     dst_root = os.path.join(gamedir, MILK_OVERLAY_DIR)
 
+    # Hashes of files the app installed before: the placeholder icons of
+    # v1.2 to v1.4, plus whatever later versions recorded in the manifest.
+    manifest = os.path.join(dst_root, ".milkios-installed")
+    replaceable = set(MILK_OLD_PLACEHOLDER_SHA1)
+
+    try:
+        with open(manifest) as f:
+            replaceable.update(line.strip() for line in f if line.strip())
+    except (IOError, OSError):
+        pass
+
+    installed = set()
+
     for root, _dirs, files in os.walk(src):
         rel = os.path.relpath(root, src)
         dst_dir = os.path.normpath(os.path.join(dst_root, rel))
@@ -133,10 +164,24 @@ def milk_install_overlay(basedir, gamedir):
                 if new == old:
                     continue
             elif os.path.exists(d):
-                continue
+                old = sha1(d)
+                if old == sha1(s):
+                    installed.add(old)
+                    continue
+                if old not in replaceable:
+                    continue
 
             shutil.copyfile(s, d)
             print("MilkOutsideiOS: installed", d)
+
+            if not fn.lower().endswith(".rpy"):
+                installed.add(sha1(d))
+
+    try:
+        with open(manifest, "w") as f:
+            f.write("\n".join(sorted(replaceable | installed)) + "\n")
+    except (IOError, OSError) as e:
+        print("MilkOutsideiOS: could not write", manifest, e)
 
 
 milk_using_imported_game = False
