@@ -6,8 +6,9 @@
 ## build, copy the whole ios/overlay folder into the game folder and name it
 ## "milkios".
 ##
-## The icons are placeholders. Replace the files in milkios/icons/ (same names,
-## any square size, PNG) to use your own:
+## The icons are 32x32 pixel art, stored at 256x256 (scaled up 8 times with
+## nearest neighbour so they stay sharp). Replace the files in milkios/icons/
+## (same names, any square size, PNG) to use your own:
 ##   pause.png   the button shown during the game
 ##   resume.png  save.png  load.png  preferences.png  main_menu.png
 ##
