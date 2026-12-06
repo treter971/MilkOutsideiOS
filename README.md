@@ -259,7 +259,7 @@ The game's own save, load and preferences screens show an empty page on iOS, so 
 
 The menu is our own Ren'Py script, [`ios/overlay/milkios_menu.rpy`](ios/overlay/milkios_menu.rpy). Milk Launcher ships it and copies it into `game/milkios/` each time it starts. It adds a screen on top of the game and changes none of the game's files.
 
-**Replacing the placeholder icons.** The icons are placeholders, in [`ios/overlay/icons/`](ios/overlay/icons):
+**Replacing the icons.** The icons are 32x32 pixel art drawn for this port, stored at 256x256 in [`ios/overlay/icons/`](ios/overlay/icons):
 
 | File | Used for |
 |---|---|
@@ -272,7 +272,7 @@ The menu is our own Ren'Py script, [`ios/overlay/milkios_menu.rpy`](ios/overlay/
 
 Use square PNG files with the same names (any size; transparency works). Two ways to change them:
 
-- **Without rebuilding:** replace the files in **MilkLauncher > game > milkios > icons** with the Finder or the Files app, then restart the app. The app never overwrites icons that are already there.
+- **Without rebuilding:** replace the files in **MilkLauncher > game > milkios > icons** with the Finder or the Files app, then restart the app. The app never overwrites icons you changed. It only replaces icons that an earlier version of the app installed, so an update brings the new icons.
 - **For every new install:** replace the files in `ios/overlay/icons/` in your copy of this repository before building the IPA.
 
 To move the button or change its size, edit `milkios_button_align` and `milkios_button_size` at the top of `milkios_menu.rpy`.
